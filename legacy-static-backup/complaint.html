@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raise Complaint - CoolCare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="ccLoader"><div class="loader-ring"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <span class="sidebar-section-label">Menu</span>
+    <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+    <a href="service.html" class="nav-link"><i class="fa-solid fa-calendar-plus"></i> Book Service</a>
+    <a href="complaint.html" class="nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Raise Complaint</a>
+    <a href="history.html" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+    <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-toggle-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <span class="topbar-title">Raise Complaint</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-chip">
+          <div class="user-avatar-initial">A</div>
+          <span class="user-name-display">Customer</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-head">
+        <h2>Raise a Complaint</h2>
+        <p>Facing an issue with your AC or a recent service? Let us know and we'll respond quickly.</p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <h3 style="margin-bottom:16px;"><i class="fa-solid fa-pen"></i> New Complaint</h3>
+          <form id="complaintForm" novalidate>
+            <div class="form-group">
+              <label for="cmpTitle">Complaint Title</label>
+              <input type="text" id="cmpTitle" placeholder="e.g. AC not cooling properly" required>
+            </div>
+            <div class="form-group">
+              <label for="cmpDescription">Problem Description</label>
+              <textarea id="cmpDescription" rows="4" placeholder="Describe the problem in detail..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="cmpPriority">Priority</label>
+              <select id="cmpPriority" required>
+                <option value="">Select priority</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Upload Image (optional, preview only)</label>
+              <div class="upload-box">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Click or drag an image here to attach</span>
+                <input type="file" id="cmpImage" accept="image/*">
+              </div>
+              <div id="imagePreview"></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Submit Complaint</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:16px;"><i class="fa-solid fa-list-ul"></i> Your Complaints</h3>
+          <div id="complaintList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/complaint.js"></script>
+</body>
+</html>

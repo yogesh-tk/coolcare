@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - CoolCare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="ccLoader"><div class="loader-ring"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <span class="sidebar-section-label">Admin Menu</span>
+    <a href="admin.html" class="nav-link active"><i class="fa-solid fa-gauge"></i> Admin Panel</a>
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-toggle-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <span class="topbar-title">Admin Panel</span>
+      </div>
+      <div class="topbar-right" style="position:relative;">
+        <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <button class="icon-toggle-btn notif-bell" id="notifBellBtn" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge" id="notifCount">0</span>
+        </button>
+        <div class="notif-dropdown" id="notificationList"></div>
+        <div class="user-chip">
+          <div class="user-avatar-initial">Ad</div>
+          <span class="user-name-display">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-head">
+        <h2>Welcome, Admin</h2>
+        <p>Manage customers, service requests and complaints from one control center.</p>
+      </div>
+
+      <!-- Overview cards (always visible) -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-body"><h3 id="ovTotalCustomers">0</h3><span>Total Customers</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon blue2"><i class="fa-solid fa-list-check"></i></div>
+          <div class="stat-body"><h3 id="ovTotalServices">0</h3><span>Total Services</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="stat-body"><h3 id="ovPendingComplaints">0</h3><span>Pending Complaints</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-body"><h3 id="ovCompletedServices">0</h3><span>Completed Services</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon red"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <div class="stat-body"><h3 id="ovRevenue">&#8377;0</h3><span>Revenue</span></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-target="tabCustomers"><i class="fa-solid fa-users"></i> Customers</button>
+        <button class="admin-tab" data-target="tabServices"><i class="fa-solid fa-screwdriver-wrench"></i> Service Requests</button>
+        <button class="admin-tab" data-target="tabComplaints"><i class="fa-solid fa-headset"></i> Complaints</button>
+        <button class="admin-tab" data-target="tabReports"><i class="fa-solid fa-chart-column"></i> Reports</button>
+      </div>
+
+      <!-- ===== Manage Customers ===== -->
+      <section class="admin-panel active" id="tabCustomers">
+        <div class="card">
+          <div class="filters-bar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="customerSearch" placeholder="Search by name, email or mobile...">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Name</th><th>Mobile</th><th>Email</th><th>Services</th><th>Joined</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="customersBody">
+                <tr><td colspan="6" class="empty-row">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Manage Service Requests ===== -->
+      <section class="admin-panel" id="tabServices">
+        <div class="card">
+          <div class="filters-bar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="serviceSearch" placeholder="Search by service ID, customer or type...">
+            </div>
+            <select id="serviceStatusFilter">
+              <option value="All">All Statuses</option>
+              <option>Pending</option>
+              <option>Assigned</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>Rejected</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Service ID</th><th>Customer</th><th>Type</th><th>Scheduled</th><th>Technician</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="servicesBody">
+                <tr><td colspan="7" class="empty-row">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="servicesPagination"></div>
+        </div>
+      </section>
+
+      <!-- ===== Complaint Management ===== -->
+      <section class="admin-panel" id="tabComplaints">
+        <div class="card">
+          <div class="filters-bar">
+            <select id="complaintStatusFilter">
+              <option value="All">All Statuses</option>
+              <option>Pending</option>
+              <option>Assigned</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div id="adminComplaintList"></div>
+        </div>
+      </section>
+
+      <!-- ===== Reports ===== -->
+      <section class="admin-panel" id="tabReports">
+        <div class="report-grid">
+          <div class="card mini-stat">
+            <h3 id="repTotalServices">0</h3>
+            <span>Total Services</span>
+          </div>
+          <div class="card mini-stat">
+            <h3 id="repCompleted">0</h3>
+            <span>Completed Jobs</span>
+          </div>
+          <div class="card mini-stat">
+            <h3 id="repPending">0</h3>
+            <span>Pending Jobs</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:6px;"><i class="fa-solid fa-chart-column"></i> Monthly Services (Last 6 Months)</h3>
+          <p class="text-muted small" style="margin-bottom:10px;">Number of services requested per month, based on preferred date.</p>
+          <div class="bar-chart" id="monthlyChart"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/admin.js"></script>
+<script>
+  // Notification bell dropdown toggle
+  document.getElementById("notifBellBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("notificationList").classList.toggle("show");
+  });
+  document.addEventListener("click", (e) => {
+    const dropdown = document.getElementById("notificationList");
+    const bell = document.getElementById("notifBellBtn");
+    if (dropdown.classList.contains("show") && !dropdown.contains(e.target) && !bell.contains(e.target)) {
+      dropdown.classList.remove("show");
+    }
+  });
+</script>
+</body>
+</html>

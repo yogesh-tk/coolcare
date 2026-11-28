@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - CoolCare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="ccLoader"><div class="loader-ring"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <span class="sidebar-section-label">Menu</span>
+    <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+    <a href="service.html" class="nav-link"><i class="fa-solid fa-calendar-plus"></i> Book Service</a>
+    <a href="complaint.html" class="nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Raise Complaint</a>
+    <a href="history.html" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+    <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-toggle-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <span class="topbar-title">My Profile</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-chip">
+          <div class="user-avatar-initial">A</div>
+          <span class="user-name-display">Customer</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="profile-header card">
+        <div class="profile-avatar-big" id="profileAvatarInitial">A</div>
+        <div>
+          <h2 id="profFullNameDisplay">Your Profile</h2>
+          <p class="text-muted">Member since <span id="memberSince">-</span></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs-row">
+          <button class="tab-btn active" data-tab="editProfile">Edit Profile</button>
+          <button class="tab-btn" data-tab="changePassword">Change Password</button>
+          <button class="tab-btn" data-tab="viewAddress">View Address</button>
+        </div>
+
+        <div class="tab-panel active" id="editProfile">
+          <form id="profileForm" novalidate style="max-width:480px;">
+            <div class="form-group">
+              <label for="profFullName">Full Name</label>
+              <input type="text" id="profFullName" required>
+            </div>
+            <div class="form-group">
+              <label for="profMobile">Mobile Number</label>
+              <input type="tel" id="profMobile" maxlength="10" required>
+            </div>
+            <div class="form-group">
+              <label for="profEmail">Email Address (read-only)</label>
+              <input type="email" id="profEmail" disabled>
+            </div>
+            <div class="form-group">
+              <label for="profAddress">Address</label>
+              <textarea id="profAddress" rows="2" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+          </form>
+        </div>
+
+        <div class="tab-panel" id="changePassword">
+          <form id="passwordForm" novalidate style="max-width:420px;">
+            <div class="form-group">
+              <label for="currentPassword">Current Password</label>
+              <input type="password" id="currentPassword" required>
+            </div>
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" required>
+            </div>
+            <div class="form-group">
+              <label for="confirmNewPassword">Confirm New Password</label>
+              <input type="password" id="confirmNewPassword" required>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-key"></i> Update Password</button>
+          </form>
+        </div>
+
+        <div class="tab-panel" id="viewAddress">
+          <div class="address-view-box">
+            <i class="fa-solid fa-location-dot" style="color:var(--primary);margin-right:8px;"></i>
+            <span id="addressView">-</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/profile.js"></script>
+<script>
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    const nameEl = document.getElementById("profFullNameDisplay");
+    setTimeout(() => {
+      const val = document.getElementById("profFullName")?.value;
+      if (val) nameEl.textContent = val;
+    }, 60);
+  });
+</script>
+</body>
+</html>

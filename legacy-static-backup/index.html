@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoolCare - AC Service Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="ccLoader"><div class="loader-ring"></div></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="landing-nav">
+  <div class="container">
+    <div class="brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <ul class="landing-nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#how-it-works">How it Works</a></li>
+    </ul>
+    <div class="landing-nav-actions">
+      <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+      <a href="login.html" class="btn btn-outline btn-sm">Log In</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container">
+    <div>
+      <span class="hero-eyebrow"><i class="fa-solid fa-circle-check"></i> Trusted AC service, end to end</span>
+      <h1>Keep every AC unit <span class="accent">running cool,</span> all year round.</h1>
+      <p class="lead">CoolCare is a complete AC service management platform &mdash; book services, raise complaints, track technicians and never miss a 6-month maintenance cycle again.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Create Free Account</a>
+        <a href="login.html" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5);">Admin / Customer Login</a>
+      </div>
+      <div class="hero-trust">
+        <div><strong>12,400+</strong><span>Services Completed</span></div>
+        <div><strong>4.8/5</strong><span>Customer Rating</span></div>
+        <div><strong>24/7</strong><span>Support Response</span></div>
+      </div>
+    </div>
+    <div class="hero-gauge-wrap">
+      <div class="hero-gauge">
+        <span class="gauge-chip chip-1"><i class="fa-solid fa-check"></i> Service Confirmed</span>
+        <span class="gauge-chip chip-2"><i class="fa-solid fa-truck-fast"></i> Technician on the way</span>
+        <div class="hero-gauge-inner">
+          <i class="fa-solid fa-snowflake"></i>
+          <div class="temp">24&deg;C</div>
+          <div class="label">OPTIMAL COOLING</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ FEATURES ============ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why CoolCare</span>
+      <h2>Everything you need to manage AC service</h2>
+      <p>From booking a routine checkup to tracking a technician's arrival, CoolCare keeps customers and admins in sync in real time.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="card feature-card reveal">
+        <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
+        <h4>Smart Service Reminders</h4>
+        <p>Automatic 6-month maintenance reminders calculated from your last completed service &mdash; never forget a checkup again.</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="feature-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h4>Instant Complaint Tracking</h4>
+        <p>Raise a complaint with photo evidence and follow its journey from Pending to Completed on a live progress bar.</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="feature-icon"><i class="fa-solid fa-user-gear"></i></div>
+        <h4>Technician Assignment</h4>
+        <p>Admins assign the right technician instantly, with mobile number and scheduled time shared with the customer.</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h4>Warranty Visibility</h4>
+        <p>Every dashboard shows live warranty status so customers know exactly what's covered, and for how long.</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <h4>Admin Reports</h4>
+        <p>Monthly service charts, revenue totals and job completion rates give admins a full operational picture.</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="feature-icon"><i class="fa-solid fa-moon"></i></div>
+        <h4>Light & Dark Mode</h4>
+        <p>A polished glassmorphism interface that looks just as good at night as it does during the day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES OFFERED ============ -->
+<section class="section services-strip" id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Service Catalog</span>
+      <h2>Book any AC service in a few clicks</h2>
+      <p>Split or window, every brand, every issue &mdash; our technicians handle it all.</p>
+    </div>
+    <div class="service-chip-grid">
+      <div class="service-chip reveal"><i class="fa-solid fa-broom"></i> General Service</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-gas-pump"></i> Gas Filling</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-droplet"></i> Water Leakage</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-temperature-low"></i> Cooling Problem</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-toolbox"></i> Installation</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-box"></i> Uninstallation</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-microchip"></i> PCB Repair</div>
+      <div class="service-chip reveal"><i class="fa-solid fa-gears"></i> Compressor Issue</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Simple Process</span>
+      <h2>Booked and serviced in three steps</h2>
+    </div>
+    <div class="steps-row">
+      <div class="step-item reveal">
+        <div class="step-num">1</div>
+        <h4>Book a Service</h4>
+        <p>Tell us your AC type, brand and the issue &mdash; pick a date and time that suits you.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">2</div>
+        <h4>Get Assigned</h4>
+        <p>Our admin team confirms your request and assigns a verified technician nearby.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">3</div>
+        <h4>Track & Review</h4>
+        <p>Watch live status updates and view the full service history right from your dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="section">
+  <div class="cta-section vent-texture reveal">
+    <h2>Ready to keep your AC in perfect shape?</h2>
+    <p>Join thousands of customers who trust CoolCare for reliable, on-time AC service.</p>
+    <div class="cta-actions">
+      <a href="register.html" class="btn btn-primary" style="background:#fff;color:var(--primary-dark);box-shadow:none;">Create Free Account</a>
+      <a href="login.html" class="btn btn-outline">Log In</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:12px;"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+        <p>Professional AC installation, repair and maintenance &mdash; managed end to end on one platform.</p>
+      </div>
+      <div>
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="register.html">Sign Up</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Account</h5>
+        <ul>
+          <li><a href="login.html">Customer Login</a></li>
+          <li><a href="login.html">Admin Login</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Contact</h5>
+        <ul>
+          <li><i class="fa-solid fa-phone"></i> +91 98765 43210</li>
+          <li><i class="fa-solid fa-envelope"></i> support@coolcare.com</li>
+          <li><i class="fa-solid fa-location-dot"></i> Madurai, Tamil Nadu</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 CoolCare AC Service Management System. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  // Reveal-on-scroll animation for landing sections
+  const revealEls = document.querySelectorAll(".reveal");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("in-view"); });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // If already logged in, offer quick shortcut
+  document.addEventListener("DOMContentLoaded", () => {
+    const session = getSession();
+    if (session) {
+      const actions = document.querySelector(".landing-nav-actions");
+      const target = session.role === "admin" ? "admin.htmzl" : "dashboard.html";
+      actions.insertAdjacentHTML("afterbegin", `<a href="${target}" class="btn btn-primary btn-sm"><i class="fa-solid fa-gauge"></i> Dashboard</a>`);
+    }
+  });
+</script>
+</body>
+</html>

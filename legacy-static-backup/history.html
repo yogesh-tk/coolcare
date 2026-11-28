@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service History - CoolCare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="ccLoader"><div class="loader-ring"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <span class="sidebar-section-label">Menu</span>
+    <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+    <a href="service.html" class="nav-link"><i class="fa-solid fa-calendar-plus"></i> Book Service</a>
+    <a href="complaint.html" class="nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Raise Complaint</a>
+    <a href="history.html" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+    <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-toggle-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <span class="topbar-title">Service History</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-chip">
+          <div class="user-avatar-initial">A</div>
+          <span class="user-name-display">Customer</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-head">
+        <h2>Service History</h2>
+        <p>Every service you've booked, searchable and sortable in one place.</p>
+      </div>
+
+      <div class="card">
+        <div class="filters-bar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="historySearch" placeholder="Search by ID, brand, technician or service type...">
+          </div>
+          <select id="historyStatusFilter">
+            <option value="All">All Statuses</option>
+            <option>Pending</option>
+            <option>Assigned</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+
+        <div class="view-toggle">
+          <button class="active" data-view="table"><i class="fa-solid fa-table"></i> Table</button>
+          <button data-view="timeline"><i class="fa-solid fa-timeline"></i> Timeline</button>
+        </div>
+
+        <div class="view-panel active" id="tableView">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-sort-key="id">Service ID <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort-key="preferredDate">Date <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort-key="technician">Engineer <i class="fa-solid fa-sort"></i></th>
+                  <th>Work Done</th>
+                  <th data-sort-key="amount">Amount <i class="fa-solid fa-sort"></i></th>
+                  <th data-sort-key="status">Status <i class="fa-solid fa-sort"></i></th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="6" class="empty-row">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="historyPagination"></div>
+        </div>
+
+        <div class="view-panel" id="timelineView">
+          <div class="timeline" id="historyTimeline"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/history.js"></script>
+<script>
+  // View toggle: table vs timeline
+  document.querySelectorAll(".view-toggle button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".view-toggle button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(btn.dataset.view + "View").classList.add("active");
+    });
+  });
+</script>
+</body>
+</html>

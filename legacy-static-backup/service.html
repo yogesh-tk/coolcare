@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Service - CoolCare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="ccLoader"><div class="loader-ring"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <span class="sidebar-section-label">Menu</span>
+    <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+    <a href="service.html" class="nav-link"><i class="fa-solid fa-calendar-plus"></i> Book Service</a>
+    <a href="complaint.html" class="nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Raise Complaint</a>
+    <a href="history.html" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+    <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-toggle-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <span class="topbar-title">Book New Service</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-chip">
+          <div class="user-avatar-initial">A</div>
+          <span class="user-name-display">Customer</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-head">
+        <h2>Book a New Service</h2>
+        <p>Tell us about your AC unit and the service you need &mdash; we'll take care of the rest.</p>
+      </div>
+
+      <div class="card" style="max-width:760px;">
+        <form id="serviceForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="svcBrand">AC Brand</label>
+              <select id="svcBrand" required>
+                <option value="">Select brand</option>
+                <option>LG</option><option>Samsung</option><option>Voltas</option>
+                <option>Daikin</option><option>Blue Star</option><option>Carrier</option>
+                <option>Hitachi</option><option>Panasonic</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="svcAcType">AC Type</label>
+              <select id="svcAcType" required>
+                <option value="">Select type</option>
+                <option>Split</option>
+                <option>Window</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="svcCapacity">Capacity</label>
+              <select id="svcCapacity" required>
+                <option value="">Select capacity</option>
+                <option>1 Ton</option><option>1.5 Ton</option><option>2 Ton</option><option>2.5 Ton</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="svcInstallDate">Installation Date</label>
+              <input type="date" id="svcInstallDate" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="svcServiceType">Service Type</label>
+            <select id="svcServiceType" required>
+              <option value="">Select service type</option>
+              <option>General Service</option>
+              <option>Gas Filling</option>
+              <option>Water Leakage</option>
+              <option>Cooling Problem</option>
+              <option>Installation</option>
+              <option>Uninstallation</option>
+              <option>PCB Repair</option>
+              <option>Compressor Issue</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="svcPreferredDate">Preferred Date</label>
+              <input type="date" id="svcPreferredDate" required>
+            </div>
+            <div class="form-group">
+              <label for="svcPreferredTime">Preferred Time</label>
+              <input type="time" id="svcPreferredTime" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="svcAddress">Service Address</label>
+            <textarea id="svcAddress" rows="2" placeholder="Where should the technician visit?" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="svcDescription">Description (optional)</label>
+            <textarea id="svcDescription" rows="3" placeholder="Describe the issue or any special instructions..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Submit Service Request</button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/service.js"></script>
+</body>
+</html>

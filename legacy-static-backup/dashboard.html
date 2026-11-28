@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - CoolCare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div id="ccLoader"><div class="loader-ring"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-snowflake"></i> CoolCare</div>
+    <span class="sidebar-section-label">Menu</span>
+    <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+    <a href="service.html" class="nav-link"><i class="fa-solid fa-calendar-plus"></i> Book Service</a>
+    <a href="complaint.html" class="nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Raise Complaint</a>
+    <a href="history.html" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a>
+    <a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <div class="sidebar-footer">
+      <a href="#" class="nav-link logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN AREA ============ -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-toggle-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+        <span class="topbar-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-chip">
+          <div class="user-avatar-initial">A</div>
+          <span class="user-name-display">Customer</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-head">
+        <h2>Welcome back, <span id="welcomeName">Customer</span> 👋</h2>
+        <p>Here's a quick look at your AC service activity.</p>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+          <div class="stat-body"><h3 id="statTotalServices">0</h3><span>Total Services</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon blue2"><i class="fa-solid fa-calendar-day"></i></div>
+          <div class="stat-body"><h3 id="statNextService">-</h3><span>Next Service Date</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="stat-body"><h3 id="statLastService">-</h3><span>Last Service Date</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon orange"><i class="fa-solid fa-headset"></i></div>
+          <div class="stat-body"><h3 id="statOpenComplaints">0</h3><span>Open Complaints</span></div>
+        </div>
+      </div>
+
+      <!-- Reminder Card -->
+      <div class="card reminder-card" id="reminderCard">
+        <div class="reminder-icon"><i class="fa-solid fa-snowflake"></i></div>
+        <div><h4>Loading reminder...</h4></div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Recent Service History -->
+        <div class="card">
+          <div class="section-card-head">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Service History</h3>
+            <a href="history.html">View all <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Service ID</th><th>Date</th><th>Engineer</th><th>Work</th><th>Amount</th><th>Status</th></tr>
+              </thead>
+              <tbody id="recentHistoryBody">
+                <tr><td colspan="6" class="empty-row">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Complaint Status Snapshot -->
+        <div class="card">
+          <div class="section-card-head">
+            <h3><i class="fa-solid fa-headset"></i> Complaint Status</h3>
+            <a href="complaint.html">Raise new <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div>
+            <div style="margin-bottom:14px;">
+              <span>Warranty Status: </span><span id="warrantyStatus"></span>
+            </div>
+            <div id="complaintSnapshot"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
