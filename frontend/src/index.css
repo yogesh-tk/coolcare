@@ -63,7 +63,7 @@ h1, h2, h3, h4, h5, .font-display {
   border-color: var(--cc-border);
 }
 
-.vent-texture {
+/* .vent-texture {
   background-image: repeating-linear-gradient(
     112deg,
     rgba(255, 255, 255, 0.08) 0px,
@@ -71,7 +71,7 @@ h1, h2, h3, h4, h5, .font-display {
     transparent 3px,
     transparent 24px
   );
-}
+} */
 
 .cc-hero-gradient {
   background: linear-gradient(150deg, #0b1730 0%, #1d4ed8 60%, #38bdf8 140%);
