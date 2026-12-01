@@ -35,6 +35,8 @@ const paymentSchema = new mongoose.Schema(
       default: 'Pending',
       index: true
     },
+    razorpayOrderId: { type: String, default: '', index: true },
+    razorpayPaymentId: { type: String, default: '' },
     transactionRef: {
       type: String,
       default: '',

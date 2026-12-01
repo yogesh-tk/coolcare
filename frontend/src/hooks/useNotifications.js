@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { notificationService } from '../services/domainServices';
+import { io } from 'socket.io-client';
+import { toast } from 'react-toastify';
 
 export const useNotifications = (enabled = true) => {
   const [notifications, setNotifications] = useState([]);
@@ -17,10 +19,23 @@ export const useNotifications = (enabled = true) => {
   }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     fetchNotifications();
-    const timer = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(timer);
-  }, [fetchNotifications]);
+    const token = localStorage.getItem('cc_token');
+    const apiBase = import.meta.env.VITE_API_URL || '/api';
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || apiBase.replace(/\/api\/?$/, '');
+    const socket = io(socketUrl, { auth: { token }, transports: ['websocket', 'polling'] });
+    socket.on('notification:new', (notification) => {
+      setNotifications((prev) => [notification, ...prev.filter((n) => n._id !== notification._id)]);
+      if (!notification.isRead) {
+        setUnreadCount((prev) => prev + 1);
+        toast.info(`${notification.title}: ${notification.message}`, { toastId: notification._id, autoClose: 5000 });
+      }
+    });
+    socket.on('connect', fetchNotifications);
+    const timer = setInterval(fetchNotifications, 60000);
+    return () => { clearInterval(timer); socket.disconnect(); };
+  }, [fetchNotifications, enabled]);
 
   const markRead = async (id) => {
     await notificationService.markRead(id);

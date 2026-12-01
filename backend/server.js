@@ -4,6 +4,11 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 require('dotenv').config();
 
 const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
+const { setIO } = require('./services/socketService');
+const { razorpayWebhook } = require('./controllers/razorpayWebhookController');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
@@ -25,6 +30,23 @@ const reviewRoutes = require('./routes/reviewRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
+const httpServer = http.createServer(app);
+const io = new Server(httpServer, { cors: { origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true } });
+io.use((socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    if (!token) return next(new Error('Authentication required'));
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    socket.user = decoded;
+    next();
+  } catch (_error) { next(new Error('Invalid socket token')); }
+});
+io.on('connection', (socket) => {
+  const userId = socket.user.id || socket.user._id;
+  if (userId) socket.join(`user:${String(userId)}`);
+  if (socket.user.role === 'admin') socket.join('role:admin');
+});
+setIO(io);
 
 app.use(
   helmet({
@@ -36,6 +58,8 @@ app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
   credentials: true
 }));
+
+app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), razorpayWebhook);
 
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
@@ -71,7 +95,7 @@ async function startServer() {
   await connectDB();
   await seedCatalogData();
 
-  const server = app.listen(PORT, () => {
+  const server = httpServer.listen(PORT, () => {
     console.log(`CoolCare API server listening on port ${PORT}`);
   });
 
@@ -85,4 +109,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, startServer };
+module.exports = { app, startServer, io };

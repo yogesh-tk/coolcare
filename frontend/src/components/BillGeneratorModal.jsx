@@ -17,6 +17,10 @@ const BillGeneratorModal = ({ complaint, existingBill = null, isAdmin = false, o
   const [gstPercent, setGstPercent] = useState(existingBill?.gstPercent ?? 18);
   const [discount, setDiscount] = useState(existingBill?.discount ?? 0);
   const [notes, setNotes] = useState(existingBill?.notes ?? '');
+  const [customerGstin, setCustomerGstin] = useState(existingBill?.customerGstin ?? '');
+  const [placeOfSupply, setPlaceOfSupply] = useState(existingBill?.placeOfSupply ?? 'Tamil Nadu');
+  const [taxType, setTaxType] = useState(existingBill?.taxType ?? 'INTRA_STATE');
+  const [hsnSac, setHsnSac] = useState(existingBill?.hsnSac ?? '9987');
   const [items, setItems] = useState(
     existingBill?.items?.length
       ? existingBill.items
@@ -93,6 +97,7 @@ const BillGeneratorModal = ({ complaint, existingBill = null, isAdmin = false, o
               unitPrice: Math.max(0, Number(it.unitPrice) || 0)
             })),
             gstPercent: Number(gstPercent) || 0,
+            customerGstin, placeOfSupply, taxType, hsnSac,
             discount: Number(discount) || 0,
             notes,
             autoApprove: isAdmin
@@ -106,6 +111,7 @@ const BillGeneratorModal = ({ complaint, existingBill = null, isAdmin = false, o
             gasRefillingCharges: Number(gasRefillingCharges) || 0,
             additionalCharges: Number(additionalCharges) || 0,
             gstPercent: Number(gstPercent) || 0,
+            customerGstin, placeOfSupply, taxType, hsnSac,
             discount: Number(discount) || 0,
             notes,
             autoApprove: isAdmin
@@ -404,6 +410,13 @@ const BillGeneratorModal = ({ complaint, existingBill = null, isAdmin = false, o
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className="mb-1 block text-xs font-semibold">Customer GSTIN (optional)</label><input className="cc-input" maxLength="15" value={customerGstin} onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())} placeholder="15-character GSTIN" /></div>
+              <div><label className="mb-1 block text-xs font-semibold">HSN / SAC Code</label><input className="cc-input" value={hsnSac} onChange={(e) => setHsnSac(e.target.value)} /></div>
+              <div><label className="mb-1 block text-xs font-semibold">Place of Supply</label><input className="cc-input" value={placeOfSupply} onChange={(e) => setPlaceOfSupply(e.target.value)} placeholder="Tamil Nadu" /></div>
+              <div><label className="mb-1 block text-xs font-semibold">GST Type</label><select className="cc-input" value={taxType} onChange={(e) => setTaxType(e.target.value)}><option value="INTRA_STATE">Intra-state (CGST + SGST)</option><option value="INTER_STATE">Inter-state (IGST)</option></select></div>
+            </div>
+
             <div>
               <label className="mb-1 block text-xs font-semibold">Service / Billing Notes</label>
               <textarea
@@ -419,7 +432,7 @@ const BillGeneratorModal = ({ complaint, existingBill = null, isAdmin = false, o
             <div className="cc-frost cc-border rounded-xl border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span>Subtotal: <strong>{formatCurrency(summary.subtotal)}</strong></span>
-                <span>GST ({gstPercent}%): <strong>{formatCurrency(summary.gstAmount)}</strong></span>
+                <span>{taxType === 'INTRA_STATE' ? 'CGST + SGST' : 'IGST'} ({gstPercent}%): <strong>{formatCurrency(summary.gstAmount)}</strong></span>
                 <span>Discount: <strong>- {formatCurrency(summary.discount)}</strong></span>
                 <span className="text-base font-bold text-blue-600">
                   Total: {formatCurrency(summary.total)}

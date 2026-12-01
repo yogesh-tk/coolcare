@@ -7,6 +7,7 @@ const {
   approveOrRejectBill,
   downloadBillPDF,
   initiatePayment,
+  verifyRazorpayPayment,
   confirmPaymentStatus,
   listPayments
 } = require('../controllers/billController');
@@ -24,6 +25,7 @@ router.get('/:id/pdf', downloadBillPDF);
 // Payments
 router.get('/payments/list', listPayments);
 router.post('/payments', authorize('customer'), initiatePayment);
+router.post('/payments/razorpay/verify', authorize('customer'), verifyRazorpayPayment);
 router.patch('/payments/:id/confirm', authorize('admin', 'worker'), confirmPaymentStatus);
 
 module.exports = router;

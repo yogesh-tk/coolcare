@@ -5,6 +5,12 @@ import { billService } from '../services/domainServices';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { StatusBadge } from './StatusBadge';
 
+const loadRazorpayCheckout = () => new Promise((resolve) => {
+  if (window.Razorpay) return resolve(true);
+  const script = document.createElement('script'); script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  script.onload = () => resolve(true); script.onerror = () => resolve(false); document.body.appendChild(script);
+});
+
 const BillViewModal = ({ bill, role, onClose, onUpdated }) => {
   const [payMethod, setPayMethod] = useState('UPI');
   const [txRef, setTxRef] = useState('');
@@ -29,20 +35,32 @@ const BillViewModal = ({ bill, role, onClose, onUpdated }) => {
     e.preventDefault();
     setPaying(true);
     try {
-      const res = await billService.initiatePayment({
-        billId: bill._id,
-        method: payMethod,
-        transactionRef: txRef
-      });
-      toast.info(res.message);
-      onUpdated?.();
-      onClose();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not record payment request.');
-    } finally {
-      setPaying(false);
-    }
+      const res = await billService.initiatePayment({ billId: bill._id, method: payMethod, transactionRef: txRef });
+      if (payMethod === 'Online') {
+        const checkoutRes = await loadRazorpayCheckout();
+        if (!checkoutRes) throw new Error('Razorpay checkout could not be loaded. Please try again.');
+        const { order, keyId, customer } = res.data;
+        const checkout = new window.Razorpay({
+          key: keyId, amount: order.amount, currency: order.currency, name: 'CoolCare',
+          description: `Invoice ${bill.billNumber}`, order_id: order.id,
+          prefill: customer,
+          theme: { color: '#2563eb' },
+          handler: async (response) => {
+            try {
+              await billService.verifyRazorpayPayment(response);
+              toast.success('Payment successful and verified!'); onUpdated?.(); onClose();
+            } catch (error) { toast.error(error.response?.data?.message || 'Payment verification failed. Contact support.'); }
+          },
+          modal: { ondismiss: () => toast.info('Payment window closed. Payment is still pending.') }
+        });
+        checkout.open();
+      } else {
+        toast.info(res.message); onUpdated?.(); onClose();
+      }
+    } catch (err) { toast.error(err.response?.data?.message || err.message || 'Could not start payment.'); }
+    finally { setPaying(false); }
   };
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs">
@@ -150,10 +168,9 @@ const BillViewModal = ({ bill, role, onClose, onUpdated }) => {
                 <span className="cc-text-muted">Subtotal</span>
                 <span>{formatCurrency(bill.subtotal)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="cc-text-muted">GST ({bill.gstPercent}%)</span>
-                <span>{formatCurrency(bill.gstAmount)}</span>
-              </div>
+              <div className="flex justify-between"><span className="cc-text-muted">{bill.taxType === 'INTER_STATE' ? 'IGST' : 'CGST'}</span><span>{formatCurrency(bill.taxType === 'INTER_STATE' ? bill.igstAmount : bill.cgstAmount)}</span></div>
+              {bill.taxType !== 'INTER_STATE' && <div className="flex justify-between"><span className="cc-text-muted">SGST</span><span>{formatCurrency(bill.sgstAmount)}</span></div>}
+              <p className="cc-text-muted text-xs">Supplier GSTIN: {bill.supplierGstin || 'Not configured'} · Customer GSTIN: {bill.customerGstin || 'Unregistered'} · HSN/SAC: {bill.hsnSac || '9987'}</p>
               <div className="flex justify-between">
                 <span className="cc-text-muted">Discount</span>
                 <span className="text-emerald-600">- {formatCurrency(bill.discount)}</span>
@@ -180,16 +197,16 @@ const BillViewModal = ({ bill, role, onClose, onUpdated }) => {
               <p className="text-sm text-emerald-600 font-medium">
                 Paid via {payment.method} on {formatDate(payment.paidAt)} (Ref: {payment.transactionRef || 'Verified Cash'}).
               </p>
-            ) : payment?.status === 'Pending' ? (
+            ) : payment?.status === 'Pending' && payment.method !== 'Online' ? (
               <p className="cc-text-muted text-sm">
-                A {payment.method} payment request is recorded as <strong>Pending</strong>. It will be marked Paid once verified by our technician/admin.
+                A {payment.method} payment is <strong>Pending</strong>. If you closed the Razorpay window, you can retry once the status refreshes.
               </p>
             ) : (
               <form onSubmit={handleInitiatePayment} className="mt-3 grid gap-3 sm:grid-cols-3">
                 <select className="cc-input" value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
                   <option value="UPI">UPI</option>
                   <option value="Cash">Cash</option>
-                  <option value="Online">Online Payment</option>
+                  <option value="Online">Razorpay (Card / UPI / Netbanking)</option>
                 </select>
                 <input
                   type="text"
@@ -199,7 +216,7 @@ const BillViewModal = ({ bill, role, onClose, onUpdated }) => {
                   onChange={(e) => setTxRef(e.target.value)}
                 />
                 <button type="submit" disabled={paying} className="cc-btn-primary rounded-lg px-4 py-2 text-sm font-semibold">
-                  {paying ? 'Recording...' : 'Submit Payment Request'}
+                  {paying ? 'Processing...' : payMethod === 'Online' ? 'Pay with Razorpay' : 'Submit Payment Request'}
                 </button>
               </form>
             )}

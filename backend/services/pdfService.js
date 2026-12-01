@@ -30,11 +30,11 @@ const generateBillPDFBuffer = (bill) =>
       doc.circle(68, 48, 20).fill('#2563eb');
       doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(16).text('CC', 56, 41);
 
-      doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(22).text('CoolCare', 100, 28);
+      doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(22).text(process.env.BUSINESS_LEGAL_NAME || 'CoolCare', 100, 28, { width: 280 });
       doc.fillColor('#bae6fd').font('Helvetica').fontSize(10).text('AC Service Management System', 100, 54);
-      doc.fontSize(9).text('Madurai, Tamil Nadu | +91 98765 43210 | support@coolcare.com', 100, 68);
+      doc.fontSize(8).text(`${process.env.BUSINESS_ADDRESS || 'Madurai, Tamil Nadu'} | ${process.env.BUSINESS_CONTACT || '+91 98765 43210'} | ${process.env.BUSINESS_EMAIL || 'support@coolcare.com'}`, 100, 68, { width: 285 });
 
-      doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(16).text('TAX INVOICE', 400, 32, { align: 'right', width: 150 });
+      doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(13).text(bill.supplierGstin ? 'TAX INVOICE' : 'SERVICE INVOICE', 390, 32, { align: 'right', width: 160 });
       doc.fillColor('#38bdf8').font('Helvetica').fontSize(10).text(`#${bill.billNumber}`, 400, 54, { align: 'right', width: 150 });
 
       doc.moveDown(3);
@@ -45,7 +45,8 @@ const generateBillPDFBuffer = (bill) =>
       doc.font('Helvetica').fontSize(10).fillColor('#334155')
         .text(customer.fullName || 'Customer', 45, y + 16)
         .text(`Mobile: ${customer.mobile || '-'}`, 45, y + 31)
-        .text(`Address: ${complaint.serviceAddress || customer.address || '-'}`, 45, y + 46, { width: 250 });
+        .text(`Address: ${complaint.serviceAddress || customer.address || '-'}`, 45, y + 46, { width: 250 })
+        .text(`Customer GSTIN: ${bill.customerGstin || 'Unregistered'}`, 45, y + 64, { width: 250 });
 
       doc.fillColor('#0f1b33').font('Helvetica-Bold').fontSize(11).text('Invoice & Service Info:', 320, y);
       doc.font('Helvetica').fontSize(10).fillColor('#334155')
@@ -53,9 +54,10 @@ const generateBillPDFBuffer = (bill) =>
         .text(`Invoice Date: ${formatDate(bill.createdAt)}`, 320, y + 31)
         .text(`AC Unit: ${complaint.acBrandName || '-'} ${complaint.acModelName || ''} (${complaint.acCapacity || '-'})`, 320, y + 46, { width: 230 })
         .text(`Technician: ${worker.fullName || 'Admin Direct'}`, 320, y + 61)
-        .text(`Approval Status: ${bill.approvalStatus}`, 320, y + 76);
+        .text(`Approval Status: ${bill.approvalStatus}`, 320, y + 76)
+        .text(`Supplier GSTIN: ${bill.supplierGstin || 'Not configured'}`, 320, y + 91, { width: 230 });
 
-      y += 105;
+      y += 122;
 
       // Service Description
       doc.rect(45, y, 505, 42).fill('#eef6ff');
@@ -122,24 +124,28 @@ const generateBillPDFBuffer = (bill) =>
       doc.font('Helvetica').fontSize(10).fillColor('#334155')
         .text('Subtotal:', totX, y)
         .text(formatCurrency(bill.subtotal), 440, y, { align: 'right', width: 105 })
-        .text(`GST (${bill.gstPercent}%):`, totX, y + 18)
-        .text(formatCurrency(bill.gstAmount), 440, y + 18, { align: 'right', width: 105 })
+        .text(`CGST (${bill.taxType === 'INTRA_STATE' ? bill.gstPercent / 2 : 0}%):`, totX, y + 18)
+        .text(formatCurrency(bill.cgstAmount), 440, y + 18, { align: 'right', width: 105 })
+        .text(`SGST (${bill.taxType === 'INTRA_STATE' ? bill.gstPercent / 2 : 0}%):`, totX, y + 34)
+        .text(formatCurrency(bill.sgstAmount), 440, y + 34, { align: 'right', width: 105 })
+        .text(`IGST (${bill.taxType === 'INTER_STATE' ? bill.gstPercent : 0}%):`, totX, y + 50)
+        .text(formatCurrency(bill.igstAmount), 440, y + 50, { align: 'right', width: 105 })
         .text('Discount:', totX, y + 36)
         .text(`- ${formatCurrency(bill.discount)}`, 440, y + 36, { align: 'right', width: 105 });
 
-      doc.rect(totX - 10, y + 56, 220, 28).fill('#eef6ff');
+      doc.rect(totX - 10, y + 70, 220, 28).fill('#eef6ff');
       doc.fillColor('#1d4ed8').font('Helvetica-Bold').fontSize(12)
-        .text('Total Amount:', totX, y + 63)
-        .text(formatCurrency(bill.totalAmount), 435, y + 63, { align: 'right', width: 110 });
+        .text('Total Amount:', totX, y + 77)
+        .text(formatCurrency(bill.totalAmount), 435, y + 77, { align: 'right', width: 110 });
 
-      y += 110;
+      y += 124;
       if (bill.notes) {
         doc.fillColor('#475569').font('Helvetica-Bold').fontSize(9.5).text('Notes:', 45, y);
         doc.font('Helvetica').fontSize(9).text(bill.notes, 45, y + 14, { width: 500 });
       }
 
       doc.fillColor('#94a3b8').fontSize(8.5).text(
-        'Thank you for choosing CoolCare AC Service Management. This is a computer-generated invoice.',
+        `Place of Supply: ${bill.placeOfSupply || 'Tamil Nadu'} | HSN/SAC: ${bill.hsnSac || '9987'} | This is a computer-generated tax invoice.`,
         45,
         doc.page.height - 50,
         { align: 'center', width: 505 }

@@ -62,6 +62,7 @@ export const billService = {
   },
   listPayments: () => api.get('/bills/payments/list').then((r) => r.data),
   initiatePayment: (data) => api.post('/bills/payments', data).then((r) => r.data),
+  verifyRazorpayPayment: (data) => api.post('/bills/payments/razorpay/verify', data).then((r) => r.data),
   confirmPayment: (id, data) => api.patch(`/bills/payments/${id}/confirm`, data).then((r) => r.data)
 };
 

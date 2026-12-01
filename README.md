@@ -185,3 +185,22 @@ Run the automated backend E2E suite (uses `mongodb-memory-server` to test all 9 
 cd backend
 npm run test:e2e
 ```
+
+## Payment, GST Invoice and Live Notifications
+
+### Razorpay sandbox/test mode
+1. Create a Razorpay account and use **Test Mode** API keys.
+2. Add `RAZORPAY_KEY_ID=rzp_test_...` and `RAZORPAY_KEY_SECRET=...` to `backend/.env`.
+3. Never put the secret in any `VITE_` frontend variable. The backend creates orders and verifies Checkout HMAC signatures and captured payment status.
+4. In customer invoice view choose **Razorpay (Card / UPI / Netbanking)**. Use the test payment methods/cards shown in Razorpay Test Mode documentation/dashboard.
+
+5. In the Razorpay Dashboard Test Mode, configure webhook URL `https://YOUR_BACKEND_HOST/api/webhooks/razorpay`, subscribe to `payment.captured`, and copy its webhook secret into `RAZORPAY_WEBHOOK_SECRET`.
+
+### GST invoice configuration
+Set `BUSINESS_GSTIN` to the business's actual active GSTIN, plus `BUSINESS_LEGAL_NAME`, `BUSINESS_ADDRESS`, and `BUSINESS_STATE`. Admin/worker bill generation accepts customer GSTIN, place of supply, HSN/SAC, GST rate, and intra-state/inter-state tax selection. Intra-state tax is split into CGST/SGST; inter-state tax is IGST. The generated PDF contains GSTIN and tax breakup. Do not use placeholder GSTIN values for customer invoices. Confirm HSN/SAC and applicable tax rate with your accountant before issuing invoices; this software does not register the business or file returns with the GST portal.
+
+### Socket.IO notifications
+The backend authenticates Socket.IO connections with the same JWT used by REST APIs. Notification records remain persisted in MongoDB, then are pushed instantly to the recipient's private user room. Admins receive new complaint/payment alerts; assigned workers and customers receive assignment notifications. Configure `FRONTEND_URL` and `VITE_SOCKET_URL` for your deployed frontend/backend origins.
+
+### Install updated dependencies
+Run `npm install` inside both `backend` and `frontend` folders, then start the backend and frontend as usual.

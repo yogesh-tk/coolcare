@@ -4,6 +4,8 @@ const Payment = require('../models/Payment');
 const { generateCode } = require('../utils/idGenerator');
 const { generateBillPDFBuffer } = require('../services/pdfService');
 const { createNotification, notifyAdmins } = require('../services/notificationService');
+const Razorpay = require('razorpay');
+const crypto = require('crypto');
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -89,6 +91,10 @@ const computeBillTotals = (body) => {
   );
   const gstPercent = Math.min(100, Math.max(0, round2(body.gstPercent ?? 18)));
   const gstAmount = round2((subtotal * gstPercent) / 100);
+  const taxType = body.taxType === 'INTER_STATE' ? 'INTER_STATE' : 'INTRA_STATE';
+  const cgstAmount = taxType === 'INTRA_STATE' ? round2(gstAmount / 2) : 0;
+  const sgstAmount = taxType === 'INTRA_STATE' ? round2(gstAmount / 2) : 0;
+  const igstAmount = taxType === 'INTER_STATE' ? gstAmount : 0;
   const discount = Math.min(round2(Math.max(0, Number(body.discount) || 0)), round2(subtotal + gstAmount));
   const totalAmount = round2(subtotal + gstAmount - discount);
 
@@ -102,6 +108,14 @@ const computeBillTotals = (body) => {
     subtotal,
     gstPercent,
     gstAmount,
+    cgstAmount,
+    sgstAmount,
+    igstAmount,
+    taxType,
+    supplierGstin: String(body.supplierGstin || process.env.BUSINESS_GSTIN || '').trim().toUpperCase(),
+    customerGstin: String(body.customerGstin || '').trim().toUpperCase(),
+    placeOfSupply: String(body.placeOfSupply || 'Tamil Nadu').trim(),
+    hsnSac: String(body.hsnSac || process.env.DEFAULT_HSN_SAC || '9987').trim(),
     discount,
     totalAmount
   };
@@ -140,6 +154,7 @@ const createBill = async (req, res, next) => {
     }
 
     const totals = computeBillTotals(req.body);
+    if (totals.customerGstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(totals.customerGstin)) return res.status(400).json({ success: false, message: 'Customer GSTIN format is invalid.' });
     if (totals.subtotal <= 0) {
       return res.status(400).json({ success: false, message: 'Bill must have a positive subtotal.' });
     }
@@ -273,6 +288,7 @@ const updateBill = async (req, res, next) => {
     }
 
     const totals = computeBillTotals(req.body);
+    if (totals.customerGstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(totals.customerGstin)) return res.status(400).json({ success: false, message: 'Customer GSTIN format is invalid.' });
     if (totals.subtotal <= 0) {
       return res.status(400).json({ success: false, message: 'Bill must have a positive subtotal.' });
     }
@@ -394,53 +410,63 @@ const initiatePayment = async (req, res, next) => {
   try {
     const { billId, method, transactionRef } = req.body;
     if (!billId || !['Cash', 'UPI', 'Online'].includes(method)) {
-      return res.status(400).json({ success: false, message: 'Valid bill ID and payment method (Cash, UPI, Online) are required.' });
+      return res.status(400).json({ success: false, message: 'Valid bill ID and payment method are required.' });
     }
-
     const bill = await Bill.findById(billId);
     if (!bill) return res.status(404).json({ success: false, message: 'Bill not found.' });
-    if (String(bill.customerId) !== String(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Access denied.' });
-    }
-    if (bill.approvalStatus !== 'Approved') {
-      return res.status(400).json({ success: false, message: 'Payment is allowed only for approved invoices.' });
-    }
-
+    if (String(bill.customerId) !== String(req.user._id)) return res.status(403).json({ success: false, message: 'Access denied.' });
+    if (bill.approvalStatus !== 'Approved') return res.status(400).json({ success: false, message: 'Payment is allowed only for approved invoices.' });
     const alreadyPaid = await Payment.findOne({ billId: bill._id, status: 'Paid' });
-    if (alreadyPaid) {
-      return res.status(409).json({ success: false, message: 'This invoice is already paid.' });
+    if (alreadyPaid) return res.status(409).json({ success: false, message: 'This invoice is already paid.' });
+
+    if (method === 'Online') {
+      if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+        return res.status(503).json({ success: false, message: 'Razorpay sandbox credentials are not configured.' });
+      }
+      const razorpay = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET });
+      const order = await razorpay.orders.create({
+        amount: Math.round(Number(bill.totalAmount) * 100), currency: 'INR',
+        receipt: bill.billNumber, notes: { billId: String(bill._id), customerId: String(req.user._id) }
+      });
+      const payment = await Payment.create({ billId: bill._id, complaintId: bill.complaintId, customerId: req.user._id,
+        amount: bill.totalAmount, method: 'Online', status: 'Pending', razorpayOrderId: order.id });
+      return res.status(201).json({ success: true, message: 'Razorpay order created.', data: { payment, order, keyId: process.env.RAZORPAY_KEY_ID, customer: { name: req.user.fullName, email: req.user.email, contact: req.user.mobile } } });
     }
 
-    // Security requirement: never mark Paid just from customer click; record Pending awaiting verification/confirmation
-    const payment = await Payment.create({
-      billId: bill._id,
-      complaintId: bill.complaintId,
-      customerId: req.user._id,
-      amount: bill.totalAmount,
-      method,
-      status: 'Pending',
-      transactionRef: String(transactionRef || '').trim()
-    });
+    const payment = await Payment.create({ billId: bill._id, complaintId: bill.complaintId, customerId: req.user._id,
+      amount: bill.totalAmount, method, status: 'Pending', transactionRef: String(transactionRef || '').trim() });
+    await notifyAdmins({ type: 'PAYMENT_INITIATED', title: `Payment Pending Verification: ${bill.billNumber}`,
+      message: `${req.user.fullName} submitted a ${method} payment request of INR ${bill.totalAmount}.`, relatedModel: 'Payment', relatedId: String(payment._id) });
+    res.status(201).json({ success: true, message: `${method} payment request recorded and awaiting verification.`, data: payment });
+  } catch (err) { next(err); }
+};
 
-    await notifyAdmins({
-      type: 'PAYMENT_INITIATED',
-      title: `Payment Pending Verification: ${bill.billNumber}`,
-      message: `${req.user.fullName} submitted a ${method} payment request of INR ${bill.totalAmount}.`,
-      relatedModel: 'Payment',
-      relatedId: String(payment._id)
-    });
-
-    res.status(201).json({
-      success: true,
-      message:
-        method === 'Cash'
-          ? 'Cash payment request recorded. Status remains Pending until confirmed by technician/admin.'
-          : `${method} payment recorded as Pending. Status will update to Paid once verified.`,
-      data: payment
-    });
-  } catch (err) {
-    next(err);
-  }
+const verifyRazorpayPayment = async (req, res, next) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) return res.status(400).json({ success: false, message: 'Missing Razorpay verification fields.' });
+    const payment = await Payment.findOne({ razorpayOrderId: razorpay_order_id, customerId: req.user._id });
+    if (!payment) return res.status(404).json({ success: false, message: 'Payment order not found.' });
+    const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
+    const a = Buffer.from(expected); const b = Buffer.from(razorpay_signature);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(400).json({ success: false, message: 'Razorpay signature verification failed.' });
+    const razorpay = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET });
+    const gatewayPayment = await razorpay.payments.fetch(razorpay_payment_id);
+    if (gatewayPayment.order_id !== razorpay_order_id || Number(gatewayPayment.amount) !== Math.round(Number(payment.amount) * 100) || gatewayPayment.currency !== 'INR') {
+      return res.status(400).json({ success: false, message: 'Razorpay payment details do not match this invoice.' });
+    }
+    if (gatewayPayment.status !== 'captured') {
+      return res.status(409).json({ success: false, message: `Razorpay payment is ${gatewayPayment.status}. It must be captured before the invoice can be marked Paid.` });
+    }
+    if (payment.status !== 'Paid') {
+      payment.status = 'Paid'; payment.razorpayPaymentId = razorpay_payment_id; payment.transactionRef = razorpay_payment_id;
+      payment.gatewayResponse = { orderId: razorpay_order_id, paymentId: razorpay_payment_id, status: gatewayPayment.status }; payment.paidAt = new Date(); await payment.save();
+      await Complaint.findByIdAndUpdate(payment.complaintId, { status: 'Closed', $push: { statusHistory: { status: 'Closed', note: 'Razorpay payment signature verified', updatedBy: req.user._id, updatedByRole: 'customer' } } });
+      await createNotification({ userId: payment.customerId, type: 'PAYMENT_PAID', title: 'Payment Successful', message: `Your Razorpay payment of INR ${payment.amount} has been verified.`, relatedModel: 'Payment', relatedId: String(payment._id), sendEmailToo: true });
+      await notifyAdmins({ type: 'PAYMENT_RECEIVED', title: 'Razorpay Payment Received', message: `Payment of INR ${payment.amount} received for invoice.`, relatedModel: 'Payment', relatedId: String(payment._id) });
+    }
+    res.json({ success: true, message: 'Payment verified successfully.', data: payment });
+  } catch (err) { next(err); }
 };
 
 const confirmPaymentStatus = async (req, res, next) => {
@@ -522,6 +548,7 @@ module.exports = {
   approveOrRejectBill,
   downloadBillPDF,
   initiatePayment,
+  verifyRazorpayPayment,
   confirmPaymentStatus,
   listPayments
 };

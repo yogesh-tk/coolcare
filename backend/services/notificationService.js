@@ -1,6 +1,7 @@
 const Notification = require('../models/Notification');
 const User = require('../models/User');
 const { sendStatusEmail } = require('./brevoService');
+const { emitToUser, emitToAdmins } = require('./socketService');
 
 const createNotification = async ({ userId, type, title, message, relatedModel = '', relatedId = '', sendEmailToo = false }) => {
   const notif = await Notification.create({
@@ -11,6 +12,8 @@ const createNotification = async ({ userId, type, title, message, relatedModel =
     relatedModel,
     relatedId
   });
+
+  emitToUser(userId, 'notification:new', notif.toObject());
 
   if (sendEmailToo) {
     try {
@@ -35,16 +38,12 @@ const createNotification = async ({ userId, type, title, message, relatedModel =
 const notifyAdmins = async ({ type, title, message, relatedModel = '', relatedId = '' }) => {
   const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
   if (!admins.length) return [];
-  return Notification.insertMany(
-    admins.map((admin) => ({
-      userId: admin._id,
-      type,
-      title,
-      message,
-      relatedModel,
-      relatedId
-    }))
+  const notifications = await Notification.insertMany(
+    admins.map((admin) => ({ userId: admin._id, type, title, message, relatedModel, relatedId }))
   );
+  notifications.forEach((notification) => emitToUser(notification.userId, 'notification:new', notification.toObject()));
+  emitToAdmins('admin:notification', { type, title, message, relatedModel, relatedId });
+  return notifications;
 };
 
 module.exports = { createNotification, notifyAdmins };
